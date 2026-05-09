@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحسين الشعارات | قبل وبعد</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+      color: #e2e8f0;
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, #60a5fa, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 1.2rem;
+    }
+
+    .upload-area {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 50px 0;
+      flex-wrap: wrap;
+    }
+    .upload-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px dashed #60a5fa;
+      border-radius: 16px;
+      width: 360px;
+      padding: 30px 20px;
+      transition: all 0.4s ease;
+      text-align: center;
+    }
+    .upload-box:hover {
+      border-color: #93c5fd;
+      background: rgba(30, 41, 59, 0.9);
+      transform: translateY(-5px);
+    }
+    .preview {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      object-fit: contain;
+      margin: 15px 0;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .result {
+      margin: 60px auto;
+      background: #0f172a;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      max-width: 1000px;
+    }
+    .comparison {
+      position: relative;
+      display: flex;
+      height: 100%;
+    }
+    .image-container {
+      position: relative;
+      width: 50%;
+      overflow: hidden;
+    }
+    .label {
+      position: absolute;
+      top: 20px;
+      padding: 8px 24px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      font-weight: 700;
+      border-radius: 30px;
+      z-index: 10;
+      font-size: 1.1rem;
+    }
+    .before-label { left: 20px; background: rgba(239, 68, 68, 0.9); }
+    .after-label  { right: 20px; background: rgba(74, 222, 128, 0.9); }
+
+    .slider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: linear-gradient(white, #60a5fa, white);
+      cursor: ew-resize;
+      z-index: 20;
+      box-shadow: 0 0 15px rgba(96, 165, 250, 0.8);
+    }
+    .slider::after {
+      content: "⇆";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #60a5fa;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    button {
+      margin: 25px;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #60a5fa, #3b82f6);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(96, 165, 250, 0.3);
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(96, 165, 250, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>تحسين الشعارات واللافتات</h1>
+    <p class="subtitle">قبل التحسين • بعد التحسين</p>
+
+    <div class="upload-area">
+      <div class="upload-box" onclick="document.getElementById('beforeInput').click()">
+        <h3>📸 قبل التحسين</h3>
+        <input type="file" id="beforeInput" accept="image/*" hidden onchange="loadImage(this, 'beforePreview')">
+        <img id="beforePreview" class="preview" src="" alt="قبل">
+        <p>اضغط لرفع الصورة</p>
+      </div>
+
+      <div class="upload-box" onclick="document.getElementById('afterInput').click()">
+        <h3>✨ بعد التحسين</h3>
+        <input type="file" id="afterInput" accept="image/*" hidden onchange="loadImage(this, 'afterPreview')">
+        <img id="afterPreview" class="preview" src="" alt="بعد">
+        <p>اضغط لرفع الصورة</p>
+      </div>
+    </div>
+
+    <button onclick="createComparison()">إنشاء صورة المقارنة الاحترافية</button>
+
+    <div class="result" id="result" style="display:none;">
+      <div class="comparison" id="comparison">
+        <div class="image-container">
+          <img id="finalBefore" style="width:100%; height:100%; object-fit:contain;">
+          <div class="label before-label">قبل التحسين</div>
+        </div>
+        <div class="image-container">
+          <img id="finalAfter" style="width:100%; height:100%; object-fit:contain;">
+          <div class="label after-label">بعد التحسين</div>
+        </div>
+        <div class="slider" id="slider"></div>
+      </div>
+      <button onclick="downloadImage()">⬇️ تحميل الصورة الاحترافية</button>
+    </div>
+  </div>
+
+  <script>
+    let beforeImg = null, afterImg = null;
+
+    function loadImage(input, previewId) {
+      const file = input.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById(previewId).src = e.target.result;
+          if (previewId === 'beforePreview') beforeImg = e.target.result;
+          else afterImg = e.target.result;
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function createComparison() {
+      if (!beforeImg || !afterImg) {
+        alert("⚠️ يرجى رفع صورتين أولاً");
+        return;
+      }
+
+      document.getElementById('finalBefore').src = beforeImg;
+      document.getElementById('finalAfter').src = afterImg;
+      document.getElementById('result').style.display = 'block';
+
+      initSlider();
+    }
+
+    function initSlider() {
+      const slider = document.getElementById('slider');
+      const container = document.getElementById('comparison');
+      let isDragging = false;
+
+      function moveSlider(e) {
+        if (!isDragging) return;
+        const rect = container.getBoundingClientRect();
+        let x = e.clientX - rect.left;
+        x = Math.max(0, Math.min(x, rect.width));
+        
+        slider.style.left = `${x}px`;
+        document.getElementById('finalAfter').style.clipPath = `inset(0 ${rect.width - x}px 0 0)`;
+      }
+
+      slider.addEventListener('mousedown', () => isDragging = true);
+      document.addEventListener('mouseup', () => isDragging = false);
+      document.addEventListener('mousemove', moveSlider);
+    }
+
+    function downloadImage() {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const imgBefore = document.getElementById('finalBefore');
+      const imgAfter = document.getElementById('finalAfter');
+
+      canvas.width = imgBefore.width * 2;
+      canvas.height = imgBefore.height;
+
+      ctx.drawImage(imgBefore, 0, 0);
+      ctx.drawImage(imgAfter, imgBefore.width, 0);
+
+      // إضافة نص احترافي في الأسفل
+      ctx.fillStyle = "rgba(0,0,0,0.7)";
+      ctx.fillRect(0, canvas.height - 60, canvas.width, 60);
+      ctx.font = "bold 28px Cairo";
+      ctx.fillStyle = "#60a5fa";
+      ctx.textAlign = "center";
+      ctx.fillText("قبل التحسين                          بعد التحسين", canvas.width/2, canvas.height - 20);
+
+      const link = document.createElement('a');
+      link.download = 'قبل-وبعد-احترافي.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>
